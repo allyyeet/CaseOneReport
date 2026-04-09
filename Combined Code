@@ -1,0 +1,146 @@
+name: investor's dilemma
+variables:
+    ## Given probabilities
+    P(S): 0.6
+    P(F): 1- P(S)
+    P(Positive|S): 0.7
+    P(Negative|S): 1- P(Positive|S) 
+    P(Negative|F): 0.8
+    P(Positive|F): 1- P(Negative|F)
+    P(Feasible): 0.5
+    P(Not Feasible): 1-P(Feasible)
+    ## Costs
+    Initial investment: 50000
+    Final R&D: 500000
+    Failed product: -300000
+    Successful product: 1500000
+    Test: 10000
+    #Derived probabilities
+    P(Positive and S): P(Positive|S) * P(S) 
+    P(Positive and F): P(Positive|F) * P(F)
+    P(Negative and S): P(Negative|S) * P(S) 
+    P(Negative and F): P(Negative|F) * P(F)
+    P(Negative): P(Negative and S) + P(Negative and F)
+    P(Positive): P(Positive and S) + P(Positive and F)
+    P(S|Positive): P(Positive and S) / P(Positive)
+    P(S|Negative): P(Negative and S) / P(Negative)
+    P(F|Positive): P(Positive and F) / P(Positive)
+    P(F|Negative): P(Negative and F) / P(Negative)
+type: decision
+do not develop the product:
+    payoff: 0
+No Market Research:
+    cost: Initial investment
+    type: chance
+    Feasible:
+        p: P(Feasible)
+        type: decision
+        Invest More:
+            cost: Final R&D
+            type: chance
+            Successful product:
+                p: P(S)
+                payoff: Successful product
+            Failed product:
+                p: P(F)
+                payoff: Failed product
+        Stop Investing:
+            payoff: 0
+    Not Feasible:
+        p: P(Not Feasible)
+        payoff: 0
+Do Market Research:
+    type: decision
+    Market Research After Feasibility:
+        type: chance
+        Feasible:
+            p: P(Feasible)
+            cost: Initial investment
+            type: decision
+            Do marketing research test:
+                cost: Test
+                type: chance
+                Positive Test Results:
+                    p: P(Positive)
+                    type: decision
+                    Invest More:
+                        cost: Final R&D
+                        type: chance
+                        Successful product:
+                            p: P(S|Positive)
+                            payoff: Successful product
+                        Failed product:
+                            p: P(F|Positive)
+                            payoff: Failed product
+                    Stop Investing:
+                        payoff: 0
+                Negative Test Results:
+                    p: P(Negative)
+                    type: decision
+                    Invest More:
+                        cost: Final R&D
+                        type: chance
+                        Successful product:
+                            p: P(S|Negative)
+                            payoff: Successful product
+                        Failed product:
+                            p: P(F|Negative)
+                            payoff: Failed product
+                    Stop Investing:
+                        payoff: 0
+        Not Feasible:
+            p: P(Not Feasible)
+            payoff: -Initial investment
+    Market Research Before Feasibility:
+        cost: Test
+        type: chance
+        Test Positive:
+            p: P(Positive)
+            type: decision
+            Proceed with an Initial investment:
+                cost: Initial investment
+                type: chance
+                Feasible:
+                    p: P(Feasible)
+                    type: decision
+                    Invest More:
+                        cost: Final R&D
+                        type: chance
+                        Successful product:
+                            p: P(S|Positive)
+                            payoff: Successful product
+                        Failed product:
+                            p: P(F|Positive)
+                            payoff: Failed product
+                    Stop Investing:
+                        payoff: 0
+                Not Feasible:
+                    p: P(Not Feasible)
+                    payoff: 0
+            Quit:
+                payoff: 0
+        Test Negative:
+            p: P(Negative)
+            type: decision
+            Proceed with an Initial investment:
+                cost: Initial investment
+                type: chance
+                Feasible:
+                    p: P(Feasible)
+                    type: decision
+                    Invest More:
+                        cost: Final R&D
+                        type: chance
+                        Successful product:
+                            p: P(S|Negative)
+                            payoff: Successful product
+                        Failed product:
+                            p: P(F|Negative)
+                            payoff: Failed product
+                    Stop Investing:
+                        payoff: 0
+                Not Feasible:
+                    p: P(Not Feasible)
+                    payoff: 0
+            Quit:
+                payoff: 0
